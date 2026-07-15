@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Domination Central</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">D</span>
+      <div><strong>DOMINATION</strong><small>CONTROL DE CAMPO</small></div>
+    </div>
+    <div class="connection"><span id="connection-dot" class="dot offline"></span><span id="connection-label">Pasarela desconectada</span></div>
+    <button class="ghost" id="gateway-button">Conectar pasarela</button>
+  </header>
+
+  <main>
+    <section class="scoreboard">
+      <div class="team yellow">
+        <span class="eyebrow">EQUIPO AMARILLO</span>
+        <h1 id="yellow-name">Equipo Amarillo</h1>
+        <div class="team-score"><strong id="yellow-points">0</strong><span>torres</span></div>
+        <div class="total-time" id="yellow-total">00:00 control total</div>
+      </div>
+      <div class="match-center">
+        <span id="match-state" class="state-badge">EN ESPERA</span>
+        <div class="clock" id="match-clock">20:00</div>
+        <span class="clock-label">TIEMPO RESTANTE</span>
+        <div class="winner" id="winner-label">Preparando partida</div>
+      </div>
+      <div class="team pink">
+        <span class="eyebrow">EQUIPO ROSA</span>
+        <h1 id="pink-name">Equipo Rosa</h1>
+        <div class="team-score"><strong id="pink-points">0</strong><span>torres</span></div>
+        <div class="total-time" id="pink-total">00:00 control total</div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <button class="primary" data-action="start">Iniciar partida</button>
+      <button data-action="pause">Pausar</button>
+      <button data-action="resume">Reanudar</button>
+      <button data-action="finish">Finalizar</button>
+      <button class="danger" data-action="reset">Reiniciar</button>
+      <div class="toolbar-spacer"></div>
+      <button class="ghost" id="config-button">Configurar</button>
+      <a class="button ghost" href="/api/export/csv">Exportar CSV</a>
+    </section>
+
+    <section id="simulator-panel" class="simulator-panel" hidden>
+      <div><span class="eyebrow">BANCO VIRTUAL</span><strong>Simulador activo</strong><small>Las acciones siguientes no existen en modo físico.</small></div>
+      <button data-sim-advance="5000">Avanzar 5 s</button>
+      <button data-sim-advance="60000">Avanzar 1 min</button>
+      <button data-sim-advance="300000">Avanzar 5 min</button>
+    </section>
+
+    <section class="section-heading">
+      <div><span class="eyebrow">ESTADO EN VIVO</span><h2>Torres activas</h2></div>
+      <span class="hint">Actualización directa por radio cada 500 ms</span>
+    </section>
+    <section id="tower-grid" class="tower-grid"></section>
+    <div id="toast" class="toast" role="status"></div>
+  </main>
+
+  <dialog id="gateway-dialog">
+    <form method="dialog" id="gateway-form">
+      <div class="dialog-head"><div><span class="eyebrow">CONEXIÓN</span><h2>Pasarela de radio</h2></div><button value="cancel" class="icon">×</button></div>
+      <label>Puerto serial<input id="serial-port" value="COM3" placeholder="COM3"></label>
+      <p class="help">Conectá el ESP32-S3 de pasarela por USB. Para explorar la interfaz sin equipos, usá el simulador.</p>
+      <div class="dialog-actions"><button type="button" id="simulator-button">Usar simulador</button><button type="submit" class="primary">Conectar USB</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="config-dialog">
+    <form method="dialog" id="config-form">
+      <div class="dialog-head"><div><span class="eyebrow">NUEVA PARTIDA</span><h2>Configuración</h2></div><button value="cancel" class="icon">×</button></div>
+      <div class="form-grid">
+        <label>Nombre amarillo<input id="config-yellow" maxlength="40" required></label>
+        <label>Nombre rosa<input id="config-pink" maxlength="40" required></label>
+        <label>Captura (segundos)<input id="config-capture" type="number" min="1" max="30" required></label>
+        <label>Asegurar torre (minutos)<input id="config-point" type="number" min="1" max="60" required></label>
+        <label>Partida máxima (minutos)<input id="config-match" type="number" min="1" max="180" required></label>
+        <fieldset><legend>Torres activas</legend><label class="check"><input id="tower-a" type="checkbox" value="0"> Torre A</label><label class="check"><input id="tower-b" type="checkbox" value="1"> Torre B</label></fieldset>
+      </div>
+      <div class="dialog-actions"><button value="cancel">Cancelar</button><button type="submit" class="primary">Guardar configuración</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="correction-dialog">
+    <form method="dialog" id="correction-form">
+      <div class="dialog-head"><div><span class="eyebrow">AUDITORÍA</span><h2 id="correction-title">Corregir torre</h2></div><button value="cancel" class="icon">×</button></div>
+      <input id="correction-tower" type="hidden">
+      <label>Propietario<select id="correction-owner"><option value="neutral">Neutral</option><option value="yellow">Amarillo</option><option value="pink">Rosa</option></select></label>
+      <div class="form-grid"><label>Tiempo amarillo (segundos)<input id="correction-yellow" type="number" min="0"></label><label>Tiempo rosa (segundos)<input id="correction-pink" type="number" min="0"></label></div>
+      <label>Motivo obligatorio<textarea id="correction-reason" required maxlength="240"></textarea></label>
+      <label class="check confirm"><input id="correction-confirmed" type="checkbox" required> Confirmo que esta corrección quedará registrada.</label>
+      <div class="dialog-actions"><button value="cancel">Cancelar</button><button type="submit" class="danger">Aplicar corrección</button></div>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
